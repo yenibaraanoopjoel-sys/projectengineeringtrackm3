@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FridgePolice - Roommate Food Tracking</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            margin-bottom: 15px;
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .card h3 {
+            margin-top: 15px;
+            margin-bottom: 10px;
+            color: #555;
+            font-size: 0.95em;
+        }
+
+        .item {
+            background: #f5f5f5;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+        }
+
+        .item-name {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .item-id {
+            font-size: 0.8em;
+            color: #999;
+            margin-bottom: 5px;
+        }
+
+        .item-quantity {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .item-status {
+            font-size: 0.85em;
+            padding: 3px 8px;
+            border-radius: 3px;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-approved {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .status-consumed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-expired {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+            font-size: 0.9em;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 0.9em;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.9em;
+            transition: background 0.3s;
+            width: 100%;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        button.secondary {
+            background: #6c757d;
+            width: auto;
+            margin-right: 5px;
+            margin-top: 5px;
+        }
+
+        button.secondary:hover {
+            background: #5a6268;
+        }
+
+        button.danger {
+            background: #dc3545;
+        }
+
+        button.danger:hover {
+            background: #c82333;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .action-buttons button {
+            width: auto;
+            padding: 6px 12px;
+            font-size: 0.8em;
+            margin: 0;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .scenario-section {
+            background: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .scenario-section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .scenario-description {
+            background: #f9f9f9;
+            padding: 12px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        .correction-item {
+            background: #f0f0f0;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        .correction-item .arrow {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .request-item {
+            background: #f9f9f9;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            border-left: 4px solid #667eea;
+        }
+
+        .request-header {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .request-details {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .expired-item {
+            opacity: 0.6;
+            background: #f5f5f5;
+        }
+
+        .loading {
+            text-align: center;
+            color: #666;
+            padding: 20px;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-buttons button {
+            width: auto;
+            padding: 10px 20px;
+            background: #667eea;
+        }
+
+        .tab-buttons button.active {
+            background: #764ba2;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧊 FridgePolice</h1>
+            <p>Roommate Food Tracking & Portion Management</p>
+        </header>
+
+        <div id="tabs" class="tab-buttons">
+            <button class="active" onclick="showTab('overview')">Overview</button>
+            <button onclick="showTab('scenario1')">Scenario 1: Double Allocation</button>
+            <button onclick="showTab('scenario2')">Scenario 2: Spoilage</button>
+            <button onclick="showTab('scenario3')">Scenario 3: Identical Items</button>
+            <button onclick="showTab('scenario4')">Scenario 4: Correction</button>
+            <button onclick="showTab('requests')">All Requests</button>
+        </div>
+
+        <!-- Overview Tab -->
+        <div id="overview" class="tab-content">
+            <div class="grid">
+                <div class="card">
+                    <h2>Current Inventory</h2>
+                    <div id="itemsList"></div>
+                </div>
+
+                <div class="card">
+                    <h2>Add New Item</h2>
+                    <div class="form-group">
+                        <label>Item Name</label>
+                        <input type="text" id="newItemName" placeholder="e.g., Pizza">
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity</label>
+                        <input type="number" id="newItemQuantity" placeholder="0.25" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label>Unit</label>
+                        <input type="text" id="newItemUnit" placeholder="e.g., percentage, ml, liters">
+                    </div>
+                    <div class="form-group">
+                        <label>Expires In (hours)</label>
+                        <input type="number" id="newItemExpires" placeholder="24" value="24">
+                    </div>
+                    <div class="form-group">
+                        <label>Added By</label>
+                        <input type="text" id="newItemBy" placeholder="Roommate name">
+                    </div>
+                    <button onclick="addNewItem()">Add Item</button>
+                    <div id="addItemMessage"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scenario 1: Double Allocation Prevention -->
+        <div id="scenario1" class="tab-content hidden">
+            <div class="scenario-section">
+                <h2>Scenario 1: Prevent Double Allocation of Last Portion</h2>
+                <div class="scenario-description">
+                    <strong>Problem:</strong> There is exactly 25% pizza left. Roommate B and Roommate C both try to request this final 25%. 
+                    The app must prevent both users from successfully getting the same last portion.
+                    <br><br>
+                    <strong>Solution:</strong> When approving a request, the system checks if the requested quantity is available 
+                    AFTER accounting for other approved (but not yet consumed) requests. This prevents overallocation.
+                </div>
+
+                <div class="grid full-width">
+                    <div class="card">
+                        <h3>Pizza (The Test Item)</h3>
+                        <div id="pizzaDisplay"></div>
+                        <h3>Request Pizza Portion</h3>
+                        <div class="form-group">
+                            <label>Roommate Name</label>
+                            <select id="pizzaRoommate">
+                                <option>Roommate B</option>
+                                <option>Roommate C</option>
+                                <option>Roommate A</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Quantity Requested</label>
+                            <input type="number" id="pizzaQuantity" placeholder="0.25" step="0.25" value="0.25">
+                        </div>
+                        <button onclick="requestPizzaPortion()">Request Portion</button>
+                        <div id="pizzaRequestMessage"></div>
+                    </div>
+
+                    <div class="card">
+                        <h3>Pizza Requests & Approvals</h3>
+                        <p style="font-size: 0.9em; color: #666; margin-bottom: 10px;">
+                            Watch as requests are made and approved. Notice how the second request is rejected 
+                            because the first one is already approved.
+                        </p>
+                        <div id="pizzaRequestsList"></div>
+                        <button class="secondary" onclick="refreshData()" style="width: 100%;">Refresh Data</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scenario 2: Spoilage Handling -->
+        <div id="scenario2" class="tab-content hidden">
+            <div class="scenario-section">
+                <h2>Scenario 2: Handle Spoilage & Approved but Unclaimed Food</h2>
+                <div class="scenario-description">
+                    <strong>Problem:</strong> A portion of food is approved for a roommate, but they never actually consume it. 
+                    Later, the food spoils and gets thrown away. The app must handle this fairly and prevent old approvals from 
+                    staying active forever.
+                    <br><br>
+                    <strong>Solution:</strong> Each approval has an expiration time (48 hours). If a roommate doesn't consume 
+                    the food within this window, the approval automatically expires and the quantity becomes available again 
+                    for other roommates to request.
+                </div>
+
+                <div class="grid full-width">
+                    <div class="card">
+                        <h3>Active Approvals</h3>
+                        <p style="font-size: 0.9em; color: #666; margin-bottom: 10px;">
+                            These approvals will expire in 48 hours if not consumed.
+                        </p>
+                        <div id="activeApprovalsList"></div>
+                    </div>
+
+                    <div class="card">
+                        <h3>Manage Expiration</h3>
+                        <p style="font-size: 0.9em; color: #666; margin-bottom: 10px;">
+                            Click to manually expire old approvals (normally happens automatically over time).
+                        </p>
+                        <button onclick="expireOldApprovals()" class="danger">Expire Old Approvals</button>
+                        <div id="expirationMessage"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scenario 3: Identical Items -->
+        <div id="scenario3" class="tab-content hidden">
+            <div class="scenario-section">
+                <h2>Scenario 3: Distinguish Between Identical Items</h2>
+                <div class="scenario-description">
+                    <strong>Problem:</strong> Two roommates log the same item name, such as two identical ketchup bottles. 
+                    The app must still distinguish between them correctly.
+                    <br><br>
+                    <strong>Solution:</strong> Each food item gets a unique ID (UUID) when created, even if the names are identical. 
+                    The UI displays both the name and short ID so roommates can tell them apart. Separate inventory is tracked for each.
+                </div>
+
+                <div class="card full-width">
+                    <h3>All Items (Notice the Identical "Ketchup" Bottles)</h3>
+                    <p style="font-size: 0.9em; color: #666; margin-bottom: 10px;">
+                        Both ketchup bottles have the same name but different IDs. Each is tracked independently.
+                    </p>
+                    <div id="identicalItemsList"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scenario 4: Inventory Correction -->
+        <div id="scenario4" class="tab-content hidden">
+            <div class="scenario-section">
+                <h2>Scenario 4: Correct Inventory When App Doesn't Match Reality</h2>
+                <div class="scenario-description">
+                    <strong>Problem:</strong> The app says food is available, but in the real fridge the item is already gone 
+                    because someone ate it without recording it. The app must allow the inventory to be corrected.
+                    <br><br>
+                    <strong>Solution:</strong> An admin/owner can manually correct inventory quantities with a recorded reason. 
+                    All corrections are logged in an audit trail for transparency.
+                </div>
+
+                <div class="grid full-width">
+                    <div class="card">
+                        <h3>Correct Item Quantity</h3>
+                        <div class="form-group">
+                            <label>Select Item to Correct</label>
+                            <select id="itemToCorrect" onchange="updateCorrectionDisplay()">
+                                <option value="">-- Choose Item --</option>
+                            </select>
+                        </div>
+                        <div id="correctionCurrentQty" style="font-size: 0.9em; color: #666; margin-bottom: 10px;"></div>
+                        <div class="form-group">
+                            <label>New Quantity</label>
+                            <input type="number" id="newCorrectionQty" placeholder="0" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label>Reason for Correction</label>
+                            <textarea id="correctionReason" placeholder="e.g., Found item was already consumed in fridge" rows="3"></textarea>
+                        </div>
+                        <button onclick="correctInventory()">Apply Correction</button>
+                        <div id="correctionMessage"></div>
+                    </div>
+
+                    <div class="card">
+                        <h3>Correction History (Audit Trail)</h3>
+                        <div id="correctionHistory"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- All Requests Tab -->
+        <div id="requests" class="tab-content hidden">
+            <div class="card full-width">
+                <h2>All Portion Requests</h2>
+                <p style="font-size: 0.9em; color: #666; margin-bottom: 10px;">
+                    This shows all requests with their status. You can approve or consume portions from here.
+                </p>
+                <div id="allRequestsList"></div>
+                <button class="secondary" onclick="refreshData()" style="width: 100%; margin-top: 15px;">Refresh</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3001/api';
+
+        // Tab Management
+        function showTab(tabName) {
+            const tabs = document.querySelectorAll('.tab-content');
+            const buttons = document.querySelectorAll('.tab-buttons button');
+
+            tabs.forEach(tab => tab.classList.add('hidden'));
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById(tabName).classList.remove('hidden');
+            event.target.classList.add('active');
+
+            refreshData();
+        }
+
+        // API Calls
+        async function getItems() {
+            try {
+                const res = await fetch(`${API_URL}/items`);
+                return await res.json();
+            } catch (e) {
+                console.error('Error fetching items:', e);
+                return [];
+            }
+        }
+
+        async function getRequests() {
+            try {
+                const res = await fetch(`${API_URL}/requests`);
+                return await res.json();
+            } catch (e) {
+                console.error('Error fetching requests:', e);
+                return [];
+            }
+        }
+
+        async function getCorrections() {
+            try {
+                const res = await fetch(`${API_URL}/corrections`);
+                return await res.json();
+            } catch (e) {
+                console.error('Error fetching corrections:', e);
+                return [];
+            }
+        }
+
+        // Render Functions
+        async function renderItems() {
+            const items = await getItems();
+            let html = '';
+
+            items.forEach(item => {
+                const isExpired = item.isExpired;
+                const expireTime = new Date(item.expiresAt).toLocaleString();
+                html += `
+                    <div class="item ${isExpired ? 'expired-item' : ''}">
+                        <div class="item-name">${item.name} ${isExpired ? '(EXPIRED)' : ''}</div>
+                        <div class="item-id">ID: ${item.displayId}</div>
+                        <div class="item-quantity">Quantity: ${item.quantity} ${item.unit}</div>
+                        <div class="item-quantity">Added by: ${item.addedBy}</div>
+                        <div class="item-quantity">Expires: ${expireTime}</div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('itemsList').innerHTML = html;
+            document.getElementById('identicalItemsList').innerHTML = html;
+
+            // Populate correction dropdown
+            const select = document.getElementById('itemToCorrect');
+            const currentValue = select.value;
+            select.innerHTML = '<option value="">-- Choose Item --</option>';
+            items.forEach(item => {
+                const option = document.createElement('option');
+                option.value = item.id;
+                option.textContent = `${item.name} (${item.displayId}) - ${item.quantity} ${item.unit}`;
+                select.appendChild(option);
+            });
+            select.value = currentValue;
+        }
+
+        async function renderPizza() {
+            const items = await getItems();
+            const pizza = items.find(i => i.name.includes('Pizza'));
+
+            if (!pizza) {
+                document.getElementById('pizzaDisplay').innerHTML = '<p>No pizza found in inventory</p>';
+                return;
+            }
+
+            const html = `
+                <div class="item">
+                    <div class="item-name">🍕 ${pizza.name}</div>
+                    <div class="item-id">ID: ${pizza.displayId}</div>
+                    <div class="item-quantity">⭐ Current Quantity: <strong>${pizza.quantity}</strong> ${pizza.unit}</div>
+                    <div class="item-quantity">Added by: ${pizza.addedBy}</div>
+                </div>
+            `;
+            document.getElementById('pizzaDisplay').innerHTML = html;
+
+            // Render pizza requests
+            await renderPizzaRequests();
+        }
+
+        async function renderPizzaRequests() {
+            const items = await getItems();
+            const requests = await getRequests();
+            const pizza = items.find(i => i.name.includes('Pizza'));
+
+            if (!pizza) return;
+
+            const pizzaRequests = requests.filter(r => r.itemId === pizza.id);
+            let html = '';
+
+            if (pizzaRequests.length === 0) {
+                html = '<p style="color: #999;">No requests yet. Try requesting a portion!</p>';
+            } else {
+                pizzaRequests.forEach(req => {
+                    const statusColor = {
+                        'pending': 'status-pending',
+                        'approved': 'status-approved',
+                        'consumed': 'status-consumed',
+                        'expired': 'status-expired'
+                    }[req.status] || 'status-pending';
+
+                    html += `
+                        <div class="request-item">
+                            <div class="request-header">
+                                Request from ${req.roommate}
+                                <span class="item-status ${statusColor}">${req.status.toUpperCase()}</span>
+                            </div>
+                            <div class="request-details">
+                                Quantity: ${req.quantityRequested} | Requested: ${new Date(req.requestedAt).toLocaleTimeString()}
+                            </div>
+                            <div class="action-buttons">
+                                ${req.status === 'pending' ? `<button class="secondary" onclick="approvePortion('${req.id}')">Approve</button>` : ''}
+                                ${req.status === 'approved' ? `<button class="secondary" onclick="consumePortion('${req.id}')">Consume</button>` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            document.getElementById('pizzaRequestsList').innerHTML = html;
+        }
+
+        async function renderActiveApprovals() {
+            const requests = await getRequests();
+            const activeApprovals = requests.filter(r => r.status === 'approved');
+            let html = '';
+
+            if (activeApprovals.length === 0) {
+                html = '<p style="color: #999;">No active approvals. Approvals expire after 48 hours.</p>';
+            } else {
+                activeApprovals.forEach(req => {
+                    const timeRemaining = new Date(req.expiresAt) - new Date();
+                    const hoursRemaining = Math.floor(timeRemaining / (1000 * 60 * 60));
+                    html += `
+                        <div class="request-item">
+                            <div class="request-header">${req.roommate} - ${req.quantityRequested} quantity</div>
+                            <div class="request-details">
+                                Expires in: ${hoursRemaining} hours | Approved: ${new Date(req.approvedAt).toLocaleTimeString()}
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            document.getElementById('activeApprovalsList').innerHTML = html;
+        }
+
+        async function renderAllRequests() {
+            const items = await getItems();
+            const requests = await getRequests();
+            let html = '';
+
+            if (requests.length === 0) {
+                html = '<p style="color: #999;">No requests yet</p>';
+            } else {
+                requests.forEach(req => {
+                    const item = items.find(i => i.id === req.itemId);
+                    const statusColor = {
+                        'pending': 'status-pending',
+                        'approved': 'status-approved',
+                        'consumed': 'status-consumed',
+                        'expired': 'status-expired'
+                    }[req.status] || 'status-pending';
+
+                    html += `
+                        <div class="request-item">
+                            <div class="request-header">
+                                ${item ? item.name : 'Unknown'} - ${req.roommate}
+                                <span class="item-status ${statusColor}">${req.status.toUpperCase()}</span>
+                            </div>
+                            <div class="request-details">
+                                Quantity: ${req.quantityRequested} | Requested: ${new Date(req.requestedAt).toLocaleString()}
+                            </div>
+                            <div class="action-buttons">
+                                ${req.status === 'pending' ? `<button class="secondary" onclick="approvePortion('${req.id}')">Approve</button>` : ''}
+                                ${req.status === 'approved' ? `<button class="secondary" onclick="consumePortion('${req.id}')">Consume</button>` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            document.getElementById('allRequestsList').innerHTML = html;
+        }
+
+        async function renderCorrectionHistory() {
+            const corrections = await getCorrections();
+            let html = '';
+
+            if (corrections.length === 0) {
+                html = '<p style="color: #999;">No corrections yet</p>';
+            } else {
+                corrections.forEach(corr => {
+                    html += `
+                        <div class="correction-item">
+                            <div><strong>${new Date(corr.correctedAt).toLocaleString()}</strong></div>
+                            <div>${corr.oldQuantity} <span class="arrow">→</span> ${corr.newQuantity}</div>
+                            <div style="color: #666;">Reason: ${corr.reason}</div>
+                        </div>
+                    `;
+                });
+            }
+
+            document.getElementById('correctionHistory').innerHTML = html;
+        }
+
+        // Action Functions
+        async function addNewItem() {
+            const name = document.getElementById('newItemName').value;
+            const quantity = parseFloat(document.getElementById('newItemQuantity').value);
+            const unit = document.getElementById('newItemUnit').value;
+            const expiresIn = parseInt(document.getElementById('newItemExpires').value);
+            const addedBy = document.getElementById('newItemBy').value;
+
+            if (!name || !quantity || !unit || !addedBy) {
+                showMessage('addItemMessage', 'Please fill in all fields', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/items`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, quantity, unit, addedBy, expiresIn })
+                });
+                const result = await res.json();
+
+                if (result.success) {
+                    showMessage('addItemMessage', 'Item added successfully!', 'success');
+                    document.getElementById('newItemName').value = '';
+                    document.getElementById('newItemQuantity').value = '';
+                    document.getElementById('newItemUnit').value = '';
+                    document.getElementById('newItemBy').value = '';
+                    refreshData();
+                } else {
+                    showMessage('addItemMessage', result.error, 'error');
+                }
+            } catch (e) {
+                showMessage('addItemMessage', 'Error adding item', 'error');
+            }
+        }
+
+        async function requestPizzaPortion() {
+            const items = await getItems();
+            const pizza = items.find(i => i.name.includes('Pizza'));
+            if (!pizza) {
+                showMessage('pizzaRequestMessage', 'Pizza not found', 'error');
+                return;
+            }
+
+            const roommate = document.getElementById('pizzaRoommate').value;
+            const quantityRequested = parseFloat(document.getElementById('pizzaQuantity').value);
+
+            if (!roommate || !quantityRequested) {
+                showMessage('pizzaRequestMessage', 'Please fill in all fields', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/requests`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ itemId: pizza.id, roommate, quantityRequested })
+                });
+                const result = await res.json();
+
+                if (result.success) {
+                    showMessage('pizzaRequestMessage', `✓ ${result.message}`, 'success');
+                    document.getElementById('pizzaQuantity').value = '';
+                    refreshData();
+                } else {
+                    showMessage('pizzaRequestMessage', `✗ ${result.error}`, 'error');
+                }
+            } catch (e) {
+                showMessage('pizzaRequestMessage', 'Error requesting portion', 'error');
+            }
+        }
+
+        async function approvePortion(requestId) {
+            try {
+                const res = await fetch(`${API_URL}/approvals/${requestId}`, {
+                    method: 'POST'
+                });
+                const result = await res.json();
+
+                if (result.success) {
+                    alert(result.message);
+                } else {
+                    alert(`Error: ${result.error}`);
+                }
+                refreshData();
+            } catch (e) {
+                alert('Error approving portion');
+            }
+        }
+
+        async function consumePortion(requestId) {
+            try {
+                const res = await fetch(`${API_URL}/consume/${requestId}`, {
+                    method: 'POST'
+                });
+                const result = await res.json();
+
+                if (result.success) {
+                    alert(result.message);
+                } else {
+                    alert(`Error: ${result.error}`);
+                }
+                refreshData();
+            } catch (e) {
+                alert('Error consuming portion');
+            }
+        }
+
+        async function expireOldApprovals() {
+            try {
+                const res = await fetch(`${API_URL}/expire-approvals`, {
+                    method: 'POST'
+                });
+                const result = await res.json();
+                showMessage('expirationMessage', result.message, 'info');
+                refreshData();
+            } catch (e) {
+                showMessage('expirationMessage', 'Error expiring approvals', 'error');
+            }
+        }
+
+        function updateCorrectionDisplay() {
+            const itemId = document.getElementById('itemToCorrect').value;
+            if (!itemId) {
+                document.getElementById('correctionCurrentQty').innerHTML = '';
+                return;
+            }
+
+            getItems().then(items => {
+                const item = items.find(i => i.id === itemId);
+                if (item) {
+                    document.getElementById('correctionCurrentQty').innerHTML =
+                        `Current quantity: <strong>${item.quantity}</strong> ${item.unit}`;
+                }
+            });
+        }
+
+        async function correctInventory() {
+            const itemId = document.getElementById('itemToCorrect').value;
+            const newQuantity = parseFloat(document.getElementById('newCorrectionQty').value);
+            const reason = document.getElementById('correctionReason').value;
+
+            if (!itemId || newQuantity === '' || !reason) {
+                showMessage('correctionMessage', 'Please fill in all fields', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/correct-inventory`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ itemId, newQuantity, reason })
+                });
+                const result = await res.json();
+
+                if (result.success) {
+                    showMessage('correctionMessage', '✓ ' + result.message, 'success');
+                    document.getElementById('newCorrectionQty').value = '';
+                    document.getElementById('correctionReason').value = '';
+                    refreshData();
+                } else {
+                    showMessage('correctionMessage', '✗ ' + result.error, 'error');
+                }
+            } catch (e) {
+                showMessage('correctionMessage', 'Error correcting inventory', 'error');
+            }
+        }
+
+        // Helper functions
+        function showMessage(elementId, message, type) {
+            const el = document.getElementById(elementId);
+            el.innerHTML = `<div class="message ${type}">${message}</div>`;
+        }
+
+        async function refreshData() {
+            await renderItems();
+            await renderPizza();
+            await renderActiveApprovals();
+            await renderAllRequests();
+            await renderCorrectionHistory();
+        }
+
+        // Initial load
+        window.addEventListener('load', refreshData);
+
+        // Auto-refresh every 10 seconds
+        setInterval(refreshData, 10000);
+    </script>
+</body>
+</html>
